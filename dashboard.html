@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Penilaian Poin Siswa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --muted: #6c757d;
+            --text: #333;
+            --brand: #1abc9c;
+            --brand-2: #16a085;
+            --ok: #34d399;
+            --warn: #f59e0b;
+            --danger: #e74c3c;
+            --border: #dee2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, .1);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            margin: 0; 
+            background: var(--bg);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text);
+        }
+        .app {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+        aside {
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 24px; 
+            position: sticky; 
+            top: 0; 
+            height: 100vh; 
+            overflow: auto;
+            background: var(--brand);
+            color: white;
+        }
+        .brand {
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            margin-bottom: 22px;
+        }
+        .logo-main {
+            width: 38px; 
+            height: 38px; 
+            object-fit: contain;
+        }
+        .brand h1 { font-size: 24px; margin: 0; letter-spacing: .3px; }
+        .brand .subtitle {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .search { position: relative; margin: 10px 0 18px; }
+        .search input {
+            width: 100%; 
+            padding: 14px 16px; 
+            border-radius: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            font-size: 16px;
+        }
+        .search input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        nav { display: grid; gap: 8px; }
+        .nav-btn {
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            padding: 12px 14px; 
+            border-radius: 12px; 
+            border: 1px solid transparent;
+            color: white;
+            background: transparent; 
+            cursor: pointer; 
+            text-align: left; 
+            transition: .2s;
+            font-size: 16px;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); }
+        .nav-btn.active {
+            background: white;
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--brand);
+            font-weight: 600;
+        }
+        .nav-btn[href]:not(.active) { color: white; }
+        .nav-btn.active .chip {
+            background: var(--brand);
+            color: white;
+        }
+        
+        main { padding: 26px; }
+        header.top {
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            justify-content: space-between; 
+            margin-bottom: 16px;
+        }
+        .title { display: flex; align-items: center; gap: 12px; }
+        .title h2 { margin: 0; font-size: 20px; }
+        .toolbar { display: flex; gap: 8px; }
+        .btn {
+            padding: 10px 14px; 
+            border-radius: 12px; 
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            color: var(--text); 
+            cursor: pointer;
+        }
+        .btn.primary { 
+            background: #3498db;
+            color: white; 
+            border: none; 
+            font-weight: 600;
+        }
+        .btn.primary:hover {
+            background: #2980b9; 
+        }
+        .btn.secondary {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+        .btn.secondary:hover {
+            background: #c0392b;
+        }
+        .grid { display: grid; gap: 16px; }
+        .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .card .card-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; color: var(--text); }
+        .card .card-body { padding: 16px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+        th { color: var(--muted); font-weight: 600; }
+
+        .form-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        label { font-size: 13px; color: var(--muted); }
+        input, select, textarea {
+            width: 100%; 
+            padding: 10px 12px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border); 
+            background: var(--bg); 
+            color: var(--text); 
+            outline: none;
+        }
+        textarea { min-height: 96px; resize: vertical; }
+
+        .status { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .status.proses { background: rgba(245, 158, 11, .15); color: #fbbf24; }
+        .status.selesai { background: rgba(52, 211, 153, .15); color: #6ee7b7; }
+        .status.baru { background: rgba(96, 165, 250, .15); color: #93c5fd; }
+
+        .hidden { display: none; }
+
+        /* NEW STYLES FOR PROFILE DROPDOWN */
+        .profile-dropdown { position: relative; }
+        .profile-dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--card);
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            top: 50px;
+            right: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .profile-dropdown.active .profile-dropdown-content { display: block; }
+        .profile-button {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            border-radius: 12px;
+            transition: .2s;
+        }
+        .profile-button:hover { border-color: #60a5fa; }
+        .profile-photo {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 8px;
+            object-fit: cover;
+        }
+        .profile-dropdown-content a, 
+        .profile-dropdown-content button {
+            color: var(--text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+        .profile-dropdown-content button:hover, .profile-dropdown-content a:hover {
+            background-color: var(--bg);
+        }
+
+        /* Modals */
+        .modal {
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0, 0, 0, 0.7); 
+            z-index: 20; 
+            justify-content: center; 
+            align-items: center;
+        }
+        .modal-content {
+            background-color: var(--card); 
+            padding: 30px; 
+            border-radius: 15px; 
+            text-align: center; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); 
+            width: 300px; 
+            border: 1px solid var(--border);
+        }
+        .modal-content h3 { color: var(--text); margin-top: 0; }
+        .modal-content p { color: var(--muted); }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal-buttons button { flex: 1; padding: 10px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+        .modal-buttons .btn-confirm { background-color: var(--danger); color: white; }
+        .modal-buttons .btn-confirm:hover { background-color: #c0392b; }
+        .modal-buttons .btn-cancel { background-color: var(--muted); color: white; }
+        .modal-buttons .btn-cancel:hover { background-color: #5a6268; }
+        .btn-cancel-poin {
+            background: #bdc3c7;
+            color: white;
+            transition: background 0.3s;
+        }
+        .btn-cancel-poin:hover {
+            background: #95a5a6;
+        }
+        .profile-card {
+            background: var(--card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            margin: 40px auto;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            z-index: 1;
+        }
+        .profile-pic-container {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 5px solid var(--card);
+            margin: 0 auto 15px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .profile-pic {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .profile-info h3 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--text);
+            font-weight: 700;
+        }
+        .profile-info p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .profile-details {
+            text-align: left;
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+        .profile-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 8px;
+            border-radius: 10px;
+            background: #fcfcfd;
+        }
+        .profile-item .icon {
+            font-size: 16px;
+            color: var(--brand);
+            width: 25px;
+            text-align: center;
+        }
+        .profile-item .detail-content { flex-grow: 1; }
+        .profile-item label {
+            font-size: 11px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 2px;
+        }
+        .profile-item p {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+        }
+        .btn-edit, .btn-form {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: 0.3s ease;
+        }
+        .btn-edit:hover {
+            background: var(--brand-2);
+            transform: translateY(-2px);
+        }
+        .profile-form {
+            text-align: left;
+            padding: 30px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+            margin: 40px auto;
+            display: none;
+        }
+        .profile-form h3 {
+            margin-top: 0;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .profile-form .profile-item {
+            display: block;
+            background: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+        .profile-form input, .profile-form select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        .profile-form input:focus, .profile-form select:focus {
+            outline: none;
+            border-color: var(--brand);
+        }
+        .profile-form label {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text);
+        }
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        .btn-form {
+            flex: 1;
+            margin: 0;
+            font-size: 16px;
+        }
+        .btn-form.cancel { background: #95a5a6; }
+        .btn-form.cancel:hover { background: #7f8c8d; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .modal-content h3 { margin-top: 0; color: var(--danger); }
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .btn-confirm { background: var(--danger); color: white; transition: background 0.3s; }
+        .btn-confirm:hover { background: #c0392b; }
+        .btn-cancel { background: #bdc3c7; color: white; transition: background 0.3s; }
+        .btn-cancel:hover { background: #95a5a6; }
+        .view.hidden { display: none; }
+        .grid { display: grid; gap: 16px; }
+        .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+        .card .card-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; color: var(--text); }
+        .card .card-body { padding: 16px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; font-size: 14px; }
+        th { color: var(--muted); font-weight: 600; }
+        .form-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        label { font-size: 13px; color: var(--muted); }
+        input, select, textarea {
+            width: 100%; 
+            padding: 10px 12px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border); 
+            background: var(--bg); 
+            color: var(--text); 
+            outline: none;
+        }
+        textarea { min-height: 96px; resize: vertical; }
+        .status { padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .status.proses { background: rgba(245, 158, 11, .15); color: #fbbf24; }
+        .status.selesai { background: rgba(52, 211, 153, .15); color: #6ee7b7; }
+        .status.baru { background: rgba(96, 165, 250, .15); color: #93c5fd; }
+        @media(max-width: 960px) {
+            .app { grid-template-columns: 1fr; }
+            aside { position: relative; height: auto; box-shadow: none; }
+            main { padding: 15px; }
+            header.top { flex-direction: column; align-items: flex-start; padding-bottom: 10px; }
+            .title h2 { font-size: 22px; }
+            .profile-card, .profile-form { margin: 20px auto; padding: 25px; }
+            .grid.cols-3 { grid-template-columns: 1fr; }
+            .grid.cols-2 { grid-template-columns: 1fr; }
+        }
+        .stat-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background-color: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        .stat-card .icon {
+            font-size: 3rem;
+            color: var(--brand);
+            opacity: 0.2;
+        }
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .stat-card .label {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        .list-group { list-style: none; padding: 0; margin: 0; }
+        .list-group-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .list-group-item:last-child { border-bottom: none; }
+        .list-group-item span { font-weight: 600; }
+        .sortable-header { cursor: pointer; user-select: none; }
+        .sortable-header .fa-sort { margin-left: 5px; color: var(--muted); }
+        .data-filter { display: flex; gap: 10px; margin-bottom: 16px; }
+        .data-filter input, .data-filter select { flex-grow: 1; }
+
+        .show-more-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .show-more-btn:hover { background-color: var(--bg); }
+
+        .btn-edit-siswa {
+            background-color: #3498db; /* Warna biru */
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        .btn-edit-siswa:hover {
+            background-color: #2980b9;
+        }
+        .btn-hapus-siswa {
+            background-color: #e74c3c; /* Warna merah */
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-hapus-siswa:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-hapus-riwayat {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-hapus-riwayat:hover {
+            background-color: #c0392b;
+        }
+        .btn-hapus-riwayat-text {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-hapus-riwayat-text:hover {
+            background-color: #c0392b;
+        }
+
+        /* NEW STYLES FOR SISWA PROFILE MODAL */
+        .siswa-profile-card-modal {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .siswa-profile-card-modal:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            z-index: 1;
+        }
+        .siswa-profile-card-modal .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+            z-index: 3;
+        }
+        .siswa-profile-card-modal .profile-pic-container-modal {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 5px solid var(--card);
+            background-color: var(--brand);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 15px;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+        }
+        .siswa-profile-card-modal h3 {
+            margin: 0;
+            font-size: 22px;
+            color: var(--text);
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+        }
+        .siswa-profile-card-modal .profile-details-modal {
+            text-align: left;
+            width: 100%;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        .siswa-profile-card-modal .profile-item-modal {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            background: #fcfcfd;
+        }
+        .siswa-profile-card-modal .profile-item-modal .icon {
+            font-size: 18px;
+            color: var(--brand);
+            width: 30px;
+            text-align: center;
+        }
+        .siswa-profile-card-modal .profile-item-modal .detail-content-modal { flex-grow: 1; }
+        .siswa-profile-card-modal .profile-item-modal label {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 2px;
+        }
+        .siswa-profile-card-modal .profile-item-modal p {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 15px;
+        }
+        .siswa-profile-card-modal .catatan-section {
+            display: none;
+        }
+        /* New Modal Styling */
+        .modal-siswa-form .modal-content {
+            max-width: 500px;
+            width: 90%;
+            text-align: left;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+        .modal-siswa-form .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-siswa-form .modal-header h3 {
+            margin: 0;
+            color: var(--text);
+        }
+        .modal-siswa-form .close-button {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: var(--muted);
+            cursor: pointer;
+        }
+        .btn-tambah-siswa {
+            background-color: var(--brand);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        .btn-tambah-siswa:hover {
+            background-color: var(--brand-2);
+        }
+        @media(max-width: 960px) {
+            .modal-siswa-form .modal-content {
+                width: 90%;
+            }
+        }
+        /* New Form Grid for Siswa Form Modal */
+        #siswaForm.form-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        #siswaForm .full-width {
+            grid-column: 1 / -1;
+        }
+        /* New Data Filter Style */
+        .data-filter-siswa {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .data-filter-siswa select {
+            flex-grow: 1;
+        }
+        /* Poin Form Adjustments */
+        #poinForm.form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        #poinForm .form-item {
+            display: block;
+        }
+
+        /* Styles for the new search dropdown */
+        .autocomplete-container {
+            position: relative;
+        }
+        #nama-list {
+            position: absolute;
+            z-index: 10;
+            width: 100%;
+            max-height: 200px;
+            overflow-y: auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 0 0 12px 12px;
+            border-top: none;
+            box-shadow: var(--shadow);
+            display: none; /* Initially hidden */
+        }
+        #nama-list div {
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+        #nama-list div:hover {
+            background-color: var(--bg);
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="app">
+        <aside>
+            <div class="brand">
+                <img src="https://ppdb.mtsn2kotabjm.sch.id/img/logo.png" alt="Logo Sekolah" class="logo-main" />
+                <div>
+                    <h1>Sistem Penilaian Poin Siswa</h1>
+                    <div class="subtitle">MTsN 2 Kota Banjarmasin</div>
+                </div>
+            </div>
+            <div class="search">
+                <input id="q" type="search" placeholder="Cari menu…" oninput="filterMenu(this.value)" />
+            </div>
+            <nav id="menu">
+                <button class="nav-btn active" data-view="dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard <span class="chip">Utama</span>
+                </button>
+                <button class="nav-btn" data-view="data-siswa">
+                    <i class="fas fa-users"></i> Data Siswa
+                </button>
+                <button class="nav-btn" data-view="poin">
+                    <i class="fas fa-star"></i> Poin Siswa
+                </button>
+                
+                <button class="nav-btn" data-view="profile">
+                    <i class="fas fa-user-edit"></i> Edit Profil
+                </button>
+            </nav>
+        </aside>
+
+        <main>
+            <header class="top">
+                <div class="title"><h2 id="page-title">Dashboard</h2></div>
+                <div class="toolbar">
+                    <div class="profile-dropdown">
+                        <button class="profile-button" id="profileButton">
+                            <img id="profilePhoto" src="https://placehold.co/30x30/1abc9c/ffffff?text=U" alt="Foto Profil" class="profile-photo">
+                            <span id="profileName">Nama Pengguna</span>
+                        </button>
+                        <div class="profile-dropdown-content">
+                            <button data-view="profile">Edit Profil</button>
+                            <button id="deleteAccountButton">Hapus Akun</button>
+                            <button id="logoutButton">Keluar</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section id="view-dashboard" class="view">
+                
+                <div class="grid cols-2" style="margin-top:20px;">
+                    <div class="card">
+                        <div class="card-head"><strong>Siswa Poin Teratas</strong></div>
+                        <div class="card-body">
+                            <ul class="list-group" id="top-students-list"></ul>
+                            <button class="show-more-btn" id="show-more-top">Tampilkan Lebih Banyak</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><strong>Siswa Poin Terbawah</strong></div>
+                        <div class="card-body">
+                            <ul class="list-group" id="bottom-students-list"></ul>
+                            <button class="show-more-btn" id="show-more-bottom">Tampilkan Lebih Banyak</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:20px;">
+                    <div class="card-head">
+                        <strong>Tabel Poin Keseluruhan</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-filter">
+                            <input type="text" id="filter-nama" placeholder="Cari nama siswa..." oninput="filterData()">
+                            <select id="filter-kelas" onchange="filterData()">
+                                <option value="">Semua Kelas</option>
+                            </select>
+                        </div>
+                        <table id="tbl-poin-keseluruhan">
+                            <thead>
+                                <tr>
+                                    <th>NISN</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th class="sortable-header" data-sort-by="poin">Poin <i class="fas fa-sort"></i></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-data-siswa" class="view hidden">
+                <div class="card">
+                    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>Daftar Siswa</strong>
+                        <button class="btn btn-tambah-siswa" onclick="showSiswaFormModal()">Tambah Siswa</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-filter-siswa">
+                            <div>
+                                <label>Tingkat</label>
+                                <select id="filter-tingkat" onchange="filterSiswa()">
+                                    <option value="">Semua Tingkat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Kelas</label>
+                                <select id="filter-kelas-siswa" onchange="filterSiswa()">
+                                    <option value="">Semua Kelas</option>
+                                </select>
+                            </div>
+                        </div>
+                        <table id="tbl-siswa">
+                            <thead>
+                                <tr><th>NISN</th><th>Nama</th><th>Kelas</th><th>Kontak Ortu</th><th>Poin</th><th>Aksi</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-poin" class="view hidden">
+                <div class="card">
+                    <div class="card-head"><strong>Tambah Poin Siswa</strong></div>
+                    <div class="card-body">
+                        <form class="form-grid" id="poinForm" onsubmit="updatePoin(event)">
+                             <div class="autocomplete-container">
+                                <label>Nama Siswa</label>
+                                <input id="p_nama" placeholder="Ketik nama siswa" required autocomplete="off" />
+                                <div id="nama-list"></div>
+                            </div>
+                            <div>
+                                <label>Tingkat</label>
+                                <select id="p_tingkat" required>
+                                    <option value="">Pilih Tingkat</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Kelas</label>
+                                <select id="p_kelas_poin" required>
+                                    <option value="">Pilih Kelas</option>
+                                </select>
+                            </div>
+                            <div style="grid-column:1/-1;">
+                                <label>Jenis Pelanggaran</label>
+                                <select id="p_jenis_pelanggaran" required>
+                                    <option value="">Pilih Jenis Pelanggaran</option>
+                                </select>
+                            </div>
+                            <input type="hidden" id="p_nisn" name="nisn" value="">
+                            <input type="hidden" id="p_jumlah_poin" name="p_jumlah" value="">
+                            <input type="hidden" id="p_keterangan_pelanggaran" name="p_ket" value="">
+                            <div style="grid-column:1/-1; display:flex; gap:8px">
+                                <button class="btn primary" type="submit">Simpan</button>
+                                <button class="btn secondary" type="button" onclick="document.getElementById('poinForm').reset();">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="card" style="margin-top:16px">
+                    <div class="card-head" style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong>Riwayat Poin</strong>
+                        <button class="btn" style="background-color: var(--danger); color: white; padding: 6px 12px;" onclick="showDeleteAllRiwayatModal()">Hapus Semua</button>
+                    </div>
+                    <div class="card-body">
+                        <table id="tbl-poin">
+                            <thead>
+                                <tr>
+                                    <th>NISN</th>
+                                    <th>Nama</th>
+                                    <th>Kelas</th>
+                                    <th>Jenis</th>
+                                    <th>Jumlah</th>
+                                    <th>Keterangan</th>
+                                    <th>Waktu</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-profile" class="view hidden">
+                <div class="profile-card" id="profileView">
+                    <div class="profile-pic-container">
+                        <img src="https://placehold.co/100x100/1abc9c/ffffff?text=U" class="profile-pic" id="mainProfilePic" alt="Profile Picture">
+                    </div>
+                    <div class="profile-info">
+                        <h3 id="profileNama">Nama Pengguna</h3>
+                        <p id="profileJabatan">Siswa/Siswi</p>
+                    </div>
+                    <div class="profile-details">
+                        <div class="profile-item">
+                            <i class="icon fas fa-envelope"></i>
+                            <div class="detail-content">
+                                <label>Email</label>
+                                <p id="profileEmail">email@example.com</p>
+                            </div>
+                        </div>
+                        <div class="profile-item">
+                            <i class="icon fas fa-venus-mars"></i>
+                            <div class="detail-content">
+                                <label>Gender</label>
+                                <p id="profileGender">-</p>
+                            </div>
+                        </div>
+                        <div class="profile-item">
+                            <i class="icon fas fa-phone-alt"></i>
+                            <div class="detail-content">
+                                <label>No. Telepon</label>
+                                <p id="profilePhone">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-edit" id="btnEditProfile">Edit Profil</button>
+                </div>
+
+                <form id="profileForm" class="profile-form">
+                    <h3>Edit Profil</h3>
+                    <div class="profile-item">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="editNama" required>
+                    </div>
+                    <div class="profile-item">
+                        <label>Email</label>
+                        <input type="email" id="editEmail" disabled>
+                    </div>
+                    <div class="profile-item">
+                        <label>Gender</label>
+                        <select id="editGender">
+                            <option value="">Pilih Gender</option>
+                            <option value="Male">Laki-laki</option>
+                            <option value="Female">Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="profile-item">
+                        <label>No. Telepon</label>
+                        <input type="tel" id="editPhone">
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit" class="btn-form btn-edit">Simpan Perubahan</button>
+                        <button type="button" class="btn-form cancel" id="btnCancelEdit">Batal</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <div id="siswaFormModal" class="modal modal-siswa-form">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="siswaModalTitle">Tambah Data Siswa</h3>
+                <button class="close-button" onclick="closeSiswaFormModal()">&times;</button>
+            </div>
+            <form class="form-grid" id="siswaForm" onsubmit="addSiswa(event)">
+                <div>
+                    <label>Nama Lengkap</label>
+                    <input required id="s_nama" placeholder="Nama siswa" />
+                </div>
+                <div>
+                    <label>NISN</label>
+                    <input required id="s_nisn" placeholder="NISN" />
+                </div>
+                <div>
+                    <label>Tingkat</label>
+                    <select id="s_tingkat">
+                        <option value="">Pilih Tingkat</option>
+                        <option value="X">X</option>
+                        <option value="XI">XI</option>
+                        <option value="XII">XII</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Kelas</label>
+                    <select id="s_kelas">
+                        <option value="">Pilih Kelas</option>
+                    </select>
+                </div>
+                <div class="full-width">
+                    <label>Kontak Orang Tua</label>
+                    <input id="s_kontak" placeholder="0812xxxx" />
+                </div>
+                <div class="full-width" style="display:flex; gap:8px">
+                    <button class="btn primary" type="submit">Simpan Siswa</button>
+                    <button class="btn secondary" type="button" onclick="closeSiswaFormModal()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="deleteAllModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--danger);">Hapus Semua Data Siswa</h3>
+            <p>Apakah Anda yakin ingin menghapus **semua** data siswa? Tindakan ini tidak dapat dibatalkan dan akan menghapus semua riwayat poin.</p>
+            <div class="modal-buttons">
+                <button id="confirmDeleteAllButton" class="btn-confirm">Ya, Hapus Semua</button>
+                <button id="cancelDeleteAllButton" class="btn-cancel">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteAllRiwayatModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--danger);">Hapus Semua Riwayat Poin</h3>
+            <p>Apakah Anda yakin ingin menghapus **semua** riwayat poin? Tindakan ini tidak akan memengaruhi total poin siswa, tetapi tidak dapat dibatalkan.</p>
+            <div class="modal-buttons">
+                <button id="confirmDeleteAllRiwayatButton" class="btn-confirm">Ya, Hapus Semua</button>
+                <button id="cancelDeleteAllRiwayatButton" class="btn-cancel">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3>Hapus Akun</h3>
+            <p>Apakah Anda yakin ingin menghapus akun Anda? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="modal-buttons">
+                <button id="confirmDeleteButton" class="btn-confirm">Ya, Hapus Akun</button>
+                <button id="cancelDeleteButton" class="btn-cancel">Batal</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="siswaProfileModal" class="modal">
+        <div class="modal-content siswa-profile-card-modal">
+            <button class="close-btn" onclick="closeSiswaProfileModal()">&times;</button>
+            <div class="profile-pic-container-modal" id="siswaProfilePic"></div>
+            <h3 id="siswaProfileNama"></h3>
+            
+            <div class="profile-details-modal">
+                <div class="profile-item-modal">
+                    <i class="icon fas fa-id-card"></i>
+                    <div class="detail-content-modal">
+                        <label>NISN</label>
+                        <p id="siswaProfileNisn"></p>
+                    </div>
+                </div>
+                <div class="profile-item-modal">
+                    <i class="icon fas fa-chalkboard"></i>
+                    <div class="detail-content-modal">
+                        <label>Kelas</label>
+                        <p id="siswaProfileKelas"></p>
+                    </div>
+                </div>
+                <div class="profile-item-modal">
+                    <i class="icon fas fa-star"></i>
+                    <div class="detail-content-modal">
+                        <label>Total Poin</label>
+                        <p id="siswaProfilePoin"></p>
+                    </div>
+                </div>
+                <div class="profile-item-modal">
+                    <i class="icon fas fa-phone-alt"></i>
+                    <div class="detail-content-modal">
+                        <label>Kontak Orang Tua</label>
+                        <p id="siswaProfileKontak"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <h3 id="infoModalTitle">Berhasil!</h3>
+            <p id="infoModalMessage">Akun Anda berhasil dihapus.</p>
+            <div class="modal-buttons">
+                <button id="closeInfoModalButton" class="btn-cancel">Tutup</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const toggleSidebarView = (viewId) => {
+            document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-' + viewId).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.querySelector(`[data-view="${viewId}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                const titleText = activeBtn.textContent.trim().split(' ')[1];
+                document.getElementById('page-title').textContent = titleText;
+            }
+            if (viewId === 'dashboard') {
+                renderDashboard();
+            }
+            if (viewId === 'poin') {
+                populatePoinTingkatKelas();
+                populateJenisPelanggaran();
+                renderRiwayatPoin();
+            }
+            if (viewId === 'data-siswa') {
+                renderSiswa();
+            }
+        };
+
+        const showInfoModal = (title, message) => {
+            document.getElementById('infoModalTitle').textContent = title;
+            document.getElementById('infoModalMessage').textContent = message;
+            document.getElementById('infoModal').style.display = 'flex';
+        };
+
+        const closeInfoModal = () => {
+            document.getElementById('infoModal').style.display = 'none';
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
+            const profileNameElement = document.getElementById('profileName');
+            const profilePhotoElement = document.getElementById('profilePhoto');
+            
+            if (!loggedInUser || !loggedInUser.email) {
+                window.location.href = 'login.html';
+                return;
+            } else {
+                profileNameElement.textContent = loggedInUser.nama;
+                const firstLetter = loggedInUser.nama.charAt(0).toUpperCase();
+                profilePhotoElement.src = `https://placehold.co/30x30/1abc9c/ffffff?text=${firstLetter}`;
+            }
+
+            const profileDropdown = document.querySelector('.profile-dropdown');
+            const profileButton = document.getElementById('profileButton');
+            profileButton.addEventListener('click', function(event) {
+                event.stopPropagation();
+                profileDropdown.classList.toggle('active');
+            });
+            document.addEventListener('click', function(event) {
+                if (!profileDropdown.contains(e.target)) {
+                    profileDropdown.classList.remove('active');
+                }
+            });
+
+            document.getElementById('logoutButton').addEventListener('click', function() {
+                localStorage.removeItem('loggedInUser');
+                window.location.href = 'login.html';
+            });
+
+            const deleteButton = document.getElementById('deleteAccountButton');
+            const deleteModal = document.getElementById('deleteModal');
+            const confirmDeleteButton = document.getElementById('confirmDeleteButton');
+            const cancelDeleteButton = document.getElementById('cancelDeleteButton');
+
+            deleteButton.addEventListener('click', function() {
+                deleteModal.style.display = 'flex';
+            });
+            cancelDeleteButton.addEventListener('click', function() {
+                deleteModal.style.display = 'none';
+            });
+            confirmDeleteButton.addEventListener('click', function() {
+                const users = JSON.parse(localStorage.getItem('registeredUsers')) || {};
+                if (loggedInUser && loggedInUser.email && users[loggedInUser.email]) {
+                    delete users[loggedInUser.email];
+                    localStorage.setItem('registeredUsers', JSON.stringify(users));
+                    localStorage.removeItem('loggedInUser');
+                    deleteModal.style.display = 'none';
+                    showInfoModal('Berhasil!', 'Akun Anda berhasil dihapus.');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                }
+            });
+
+            document.getElementById('closeInfoModalButton').addEventListener('click', closeInfoModal);
+
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (btn.dataset.view) {
+                        toggleSidebarView(btn.dataset.view);
+                    }
+                });
+            });
+
+            const profileView = document.getElementById('profileView');
+            const profileForm = document.getElementById('profileForm');
+            const btnEdit = document.getElementById('btnEditProfile');
+            const btnCancel = document.getElementById('btnCancelEdit');
+
+            btnEdit.addEventListener('click', () => {
+                profileView.style.display = "none";
+                profileForm.style.display = "block";
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            });
+
+            btnCancel.addEventListener('click', () => {
+                profileForm.style.display = "none";
+                profileView.style.display = "block";
+            });
+            
+            let dataSiswa = JSON.parse(localStorage.getItem('dataSiswa')) || [
+                { nisn: '001', nama: 'Rafi Alif', kelas: 'X IPA 1', kontak: '081234567890', poin: 100, catatan: '' },
+                { nisn: '002', nama: 'Nabila Ayu', kelas: 'X IPA 1', kontak: '081324354657', poin: 110, catatan: '' },
+                { nisn: '003', nama: 'Dimas F.', kelas: 'XI IPA 2', kontak: '085798765432', poin: 95, catatan: '' },
+                { nisn: '004', nama: 'Siti Aisyah', kelas: 'XI IPA 2', kontak: '081122334455', poin: 105, catatan: '' },
+                { nisn: '005', nama: 'Andi Pratama', kelas: 'XII IPS 1', kontak: '087855667788', poin: 90, catatan: '' },
+                { nisn: '006', nama: 'Dini Lestari', kelas: 'XII IPS 1', kontak: '089988776655', poin: 120, catatan: '' },
+                { nisn: '007', nama: 'Budi Santoso', kelas: 'X IPA 1', kontak: '081211223344', poin: 130, catatan: '' },
+                { nisn: '008', nama: 'Citra Amelia', kelas: 'XI IPA 2', kontak: '081333445566', poin: 85, catatan: '' },
+                { nisn: '009', nama: 'Fajar Kurniawan', kelas: 'XII IPS 1', kontak: '085777889900', poin: 100, catatan: '' },
+                { nisn: '010', nama: 'Gita Rahmawati', kelas: 'X IPA 1', kontak: '087899887766', poin: 115, catatan: '' },
+                { nisn: '011', nama: 'Heri Gunawan', kelas: 'XI IPA 2', kontak: '081133445566', poin: 98, catatan: '' },
+                { nisn: '012', nama: 'Indah Permata', kelas: 'XII IPS 1', kontak: '089911223344', poin: 112, catatan: '' },
+            ];
+            let dataRiwayatPoin = JSON.parse(localStorage.getItem('dataRiwayatPoin')) || [];
+            
+            const tblSiswa = document.getElementById("tbl-siswa").querySelector("tbody");
+            const tblPoinRiwayat = document.getElementById("tbl-poin").querySelector("tbody");
+            const tblPoinKeseluruhan = document.getElementById("tbl-poin-keseluruhan").querySelector("tbody");
+            const showMoreTopBtn = document.getElementById('show-more-top');
+            const showMoreBottomBtn = document.getElementById('show-more-bottom');
+            let isShowingAllTop = false;
+            let isShowingAllBottom = false;
+            
+            function saveData() {
+                localStorage.setItem('dataSiswa', JSON.stringify(dataSiswa));
+                localStorage.setItem('dataRiwayatPoin', JSON.stringify(dataRiwayatPoin));
+            }
+
+            const renderDashboard = () => {
+                renderPeringkatSiswa();
+                renderTabelPoinKeseluruhan();
+            };
+
+            const renderPeringkatSiswa = () => {
+                const sortedSiswa = [...dataSiswa].sort((a, b) => b.poin - a.poin);
+                const topStudentsList = document.getElementById('top-students-list');
+                const bottomStudentsList = document.getElementById('bottom-students-list');
+
+                topStudentsList.innerHTML = '';
+                bottomStudentsList.innerHTML = '';
+
+                const topStudents = isShowingAllTop ? sortedSiswa : sortedSiswa.slice(0, 5);
+                const bottomStudents = isShowingAllBottom ? sortedSiswa.slice().sort((a, b) => a.poin - b.poin) : sortedSiswa.slice().sort((a, b) => a.poin - b.poin).slice(0, 5);
+
+                topStudents.forEach(siswa => {
+                    const li = document.createElement('li');
+                    li.classList.add('list-group-item');
+                    li.innerHTML = `<span>${siswa.nama}</span><span>${siswa.poin}</span>`;
+                    topStudentsList.appendChild(li);
+                });
+
+                bottomStudents.forEach(siswa => {
+                    const li = document.createElement('li');
+                    li.classList.add('list-group-item');
+                    li.innerHTML = `<span>${siswa.nama}</span><span>${siswa.poin}</span>`;
+                    bottomStudentsList.appendChild(li);
+                });
+
+                showMoreTopBtn.textContent = isShowingAllTop ? 'Tampilkan Lebih Sedikit' : 'Tampilkan Lebih Banyak';
+                showMoreBottomBtn.textContent = isShowingAllBottom ? 'Tampilkan Lebih Sedikit' : 'Tampilkan Lebih Banyak';
+            };
+
+            showMoreTopBtn.addEventListener('click', () => {
+                isShowingAllTop = !isShowingAllTop;
+                renderPeringkatSiswa();
+            });
+
+            showMoreBottomBtn.addEventListener('click', () => {
+                isShowingAllBottom = !isShowingAllBottom;
+                renderPeringkatSiswa();
+            });
+
+            let sortDirection = 'asc';
+            const sortableHeaders = document.querySelectorAll('.sortable-header');
+
+            sortableHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const column = header.dataset.sortBy;
+                    sortDirection = header.classList.contains('asc') ? 'desc' : 'asc';
+                    
+                    document.querySelectorAll('.sortable-header').forEach(h => {
+                        h.classList.remove('asc', 'desc');
+                        h.querySelector('.fa-sort')?.classList.remove('fa-sort-up', 'fa-sort-down');
+                    });
+
+                    header.classList.add(sortDirection);
+                    const icon = header.querySelector('.fa-sort');
+                    icon.classList.add(sortDirection === 'asc' ? 'fa-sort-up' : 'fa-sort-down');
+
+                    const sortedData = [...dataSiswa].sort((a, b) => {
+                        if (column === 'poin') {
+                            return sortDirection === 'asc' ? a.poin - b.poin : b.poin - a.poin;
+                        }
+                        if (typeof a[column] === 'string') {
+                            return sortDirection === 'asc' ? a[column].localeCompare(b[column]) : b[column].localeCompare(a[column]);
+                        }
+                        return 0;
+                    });
+                    renderTabelPoinKeseluruhan(sortedData);
+                });
+            });
+
+            window.filterData = () => {
+                const searchName = document.getElementById('filter-nama').value.toLowerCase();
+                const filterKelas = document.getElementById('filter-kelas').value;
+                let filteredData = dataSiswa.filter(siswa => {
+                    const nameMatch = siswa.nama.toLowerCase().includes(searchName);
+                    const classMatch = filterKelas === '' || siswa.kelas === filterKelas;
+                    return nameMatch && classMatch;
+                });
+                renderTabelPoinKeseluruhan(filteredData);
+            };
+
+            const renderKelasDropdown = () => {
+                const kelasDropdown = document.getElementById('filter-kelas');
+                const selectedValue = kelasDropdown.value;
+                kelasDropdown.innerHTML = '<option value="">Semua Kelas</option>';
+                const allKelas = [...new Set(dataSiswa.map(s => s.kelas))].sort();
+                allKelas.forEach(kelas => {
+                    const option = document.createElement('option');
+                    option.value = kelas;
+                    option.textContent = kelas;
+                    kelasDropdown.appendChild(option);
+                });
+                kelasDropdown.value = selectedValue;
+            };
+             const renderTabelPoinKeseluruhan = (data = dataSiswa) => {
+                tblPoinKeseluruhan.innerHTML = '';
+                data.forEach(siswa => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${siswa.nisn}</td>
+                        <td>${siswa.nama}</td>
+                        <td>${siswa.kelas}</td>
+                        <td>${siswa.poin}</td>
+                    `;
+                    tblPoinKeseluruhan.appendChild(tr);
+                });
+                renderKelasDropdown();
+            };
+
+            window.filterMenu = function(q) {
+                document.querySelectorAll('#menu .nav-btn').forEach(b => {
+                    const visible = b.textContent.toLowerCase().includes(q.toLowerCase());
+                    b.style.display = visible ? 'flex' : 'none';
+                });
+            };
+            
+            // Data untuk Tingkat dan Kelas
+            const tingkatKelas = {
+                'VII': ['VII.A', 'VII.B', 'VII.C'],
+                'VIII': ['VIII.A', 'VIII.B', 'VIII.C'],
+                'IX': ['IX.A', 'IX.B', 'IX.C'],
+            };
+
+            // Fungsi untuk mengisi dropdown Tingkat dan Kelas di halaman Tambah Poin
+            const populatePoinTingkatKelas = () => {
+                const pTingkatSelect = document.getElementById('p_tingkat');
+                const pKelasSelect = document.getElementById('p_kelas_poin');
+                
+                pTingkatSelect.innerHTML = '<option value="">Pilih Tingkat</option>';
+                Object.keys(tingkatKelas).forEach(tingkat => {
+                    const option = document.createElement('option');
+                    option.value = tingkat;
+                    option.textContent = tingkat;
+                    pTingkatSelect.appendChild(option);
+                });
+
+                pTingkatSelect.addEventListener('change', () => {
+                    const selectedTingkat = pTingkatSelect.value;
+                    pKelasSelect.innerHTML = '<option value="">Pilih Kelas</option>';
+                    if (selectedTingkat && tingkatKelas[selectedTingkat]) {
+                        tingkatKelas[selectedTingkat].forEach(kelas => {
+                            const option = document.createElement('option');
+                            option.value = `${selectedTingkat} ${kelas}`;
+                            option.textContent = `${selectedTingkat} ${kelas}`;
+                            pKelasSelect.appendChild(option);
+                        });
+                    }
+                });
+            };
+
+            // Fungsi untuk mengisi dropdown filter di halaman Data Siswa
+            const populateFilterTingkatKelas = () => {
+                const filterTingkat = document.getElementById('filter-tingkat');
+                const filterKelasSiswa = document.getElementById('filter-kelas-siswa');
+                
+                filterTingkat.innerHTML = '<option value="">Semua Tingkat</option>';
+                Object.keys(tingkatKelas).forEach(tingkat => {
+                    const option = document.createElement('option');
+                    option.value = tingkat;
+                    option.textContent = tingkat;
+                    filterTingkat.appendChild(option);
+                });
+
+                filterTingkat.addEventListener('change', () => {
+                    const selectedTingkat = filterTingkat.value;
+                    filterKelasSiswa.innerHTML = '<option value="">Semua Kelas</option>';
+                    if (selectedTingkat && tingkatKelas[selectedTingkat]) {
+                        tingkatKelas[selectedTingkat].forEach(kelas => {
+                            const option = document.createElement('option');
+                            option.value = `${selectedTingkat} ${kelas}`;
+                            option.textContent = `${selectedTingkat} ${kelas}`;
+                            filterKelasSiswa.appendChild(option);
+                        });
+                    }
+                    filterSiswa();
+                });
+                
+                // Event listener untuk filter kelas di halaman Data Siswa
+                filterKelasSiswa.addEventListener('change', () => {
+                    filterSiswa();
+                });
+            };
+
+            // Menambahkan event listener ke dropdown 'Tingkat' di pop-up 'Tambah Data Siswa'
+            const sTingkat = document.getElementById('s_tingkat');
+            const sKelas = document.getElementById('s_kelas');
+
+            sTingkat.addEventListener('change', () => {
+                const tingkat = sTingkat.value;
+                sKelas.innerHTML = '<option value="">Pilih Kelas</option>';
+                if (tingkat && tingkatKelas[tingkat]) {
+                    tingkatKelas[tingkat].forEach(kelas => {
+                        const option = document.createElement('option');
+                        option.value = `${tingkat} ${kelas}`;
+                        option.textContent = `${tingkat} ${kelas}`;
+                        sKelas.appendChild(option);
+                    });
+                }
+            });
+            
+            window.addSiswa = function(e) {
+                e.preventDefault();
+                const nama = document.getElementById('s_nama').value.trim();
+                const nisn = document.getElementById('s_nisn').value.trim();
+                const kelas = document.getElementById('s_kelas').value;
+                const kontak = document.getElementById('s_kontak').value.trim();
+                
+                let message = '';
+                
+                const existingIndex = dataSiswa.findIndex(s => s.nisn === nisn);
+                
+                if (existingIndex > -1) {
+                    dataSiswa[existingIndex].nama = nama;
+                    dataSiswa[existingIndex].kelas = kelas;
+                    dataSiswa[existingIndex].kontak = kontak;
+                    message = 'Data siswa berhasil diubah!';
+                } else {
+                    if (!nisn || !nama || !kelas) {
+                        showInfoModal('Peringatan', "Nama, NISN, dan Kelas wajib diisi!");
+                        return;
+                    }
+                    if (dataSiswa.some(s => s.nisn === nisn)) {
+                        showInfoModal('Peringatan', `NISN ${nisn} sudah terdaftar!`);
+                        return;
+                    }
+                    dataSiswa.push({ nisn, nama, kelas, kontak, poin: 0, catatan: '' }); // Poin awal diatur menjadi 0
+                    message = 'Data siswa berhasil disimpan!';
+                }
+                
+                saveData();
+                renderSiswa();
+                renderDashboard();
+                document.getElementById('siswaForm').reset();
+                sKelas.innerHTML = '<option value="">Pilih Kelas</option>';
+                closeSiswaFormModal();
+                showInfoModal('Berhasil', message);
+            };
+        
+            function renderSiswa() {
+                const filteredSiswa = filterSiswa(false); // Render berdasarkan filter yang aktif
+                tblSiswa.innerHTML = "";
+                filteredSiswa.forEach(s => {
+                    const tr = document.createElement("tr");
+                    tr.dataset.nisn = s.nisn;
+                    tr.dataset.poin = s.poin;
+                    tr.innerHTML = `
+                        <td>${s.nisn}</td>
+                        <td>${s.nama}</td>
+                        <td>${s.kelas}</td>
+                        <td>${s.kontak}</td>
+                        <td class="col-poin">${s.poin}</td>
+                        <td>
+                            <button class="btn btn-edit-siswa" onclick="editSiswa('${s.nisn}')">Edit</button>
+                            <button class="btn btn-hapus-siswa" onclick="hapusSiswa('${s.nisn}')">Hapus</button>
+                            <button class="btn" onclick="showSiswaProfileModal('${s.nisn}')">Lihat Profil</button>
+                        </td>
+                    `;
+                    tblSiswa.appendChild(tr);
+                });
+                populateFilterTingkatKelas(); // Memanggil fungsi untuk mengisi dropdown filter
+            }
+
+            window.filterSiswa = (renderTable = true) => {
+                const filterTingkat = document.getElementById('filter-tingkat').value;
+                const filterKelasSiswa = document.getElementById('filter-kelas-siswa').value;
+
+                let filteredData = dataSiswa.filter(siswa => {
+                    const tingkatMatch = !filterTingkat || siswa.kelas.startsWith(filterTingkat);
+                    const kelasMatch = !filterKelasSiswa || siswa.kelas === filterKelasSiswa;
+                    return tingkatMatch && kelasMatch;
+                });
+
+                if (renderTable) {
+                    tblSiswa.innerHTML = "";
+                    filteredData.forEach(s => {
+                        const tr = document.createElement("tr");
+                        tr.dataset.nisn = s.nisn;
+                        tr.dataset.poin = s.poin;
+                        tr.innerHTML = `
+                            <td>${s.nisn}</td>
+                            <td>${s.nama}</td>
+                            <td>${s.kelas}</td>
+                            <td>${s.kontak}</td>
+                            <td class="col-poin">${s.poin}</td>
+                            <td>
+                                <button class="btn btn-edit-siswa" onclick="editSiswa('${s.nisn}')">Edit</button>
+                                <button class="btn btn-hapus-siswa" onclick="hapusSiswa('${s.nisn}')">Hapus</button>
+                                <button class="btn" onclick="showSiswaProfileModal('${s.nisn}')">Lihat Profil</button>
+                            </td>
+                        `;
+                        tblSiswa.appendChild(tr);
+                    });
+                }
+                return filteredData;
+            };
+
+            window.hapusSiswa = function(nisn) {
+                if (confirm('Apakah Anda yakin ingin menghapus data siswa ini?')) {
+                    const i = dataSiswa.findIndex(x => x.nisn === nisn);
+                    if (i > -1) dataSiswa.splice(i, 1);
+                    dataRiwayatPoin = dataRiwayatPoin.filter(p => p.nisn !== nisn);
+                    saveData();
+                    renderSiswa();
+                    renderDashboard();
+                    showInfoModal('Berhasil', 'Data siswa berhasil dihapus.');
+                }
+            };
+
+            window.editSiswa = function(nisn) {
+                const siswa = dataSiswa.find(s => s.nisn === nisn);
+                if (siswa) {
+                    document.getElementById('siswaModalTitle').textContent = 'Ubah Data Siswa';
+                    document.getElementById('s_nama').value = siswa.nama;
+                    document.getElementById('s_nisn').value = siswa.nisn;
+                    document.getElementById('s_nisn').disabled = true;
+                    document.getElementById('s_kontak').value = siswa.kontak;
+                    
+                    const [tingkat, ...kelasParts] = siswa.kelas.split(' ');
+                    const kelas = kelasParts.join(' ');
+                    
+                    sTingkat.value = tingkat;
+                    sTingkat.dispatchEvent(new Event('change')); // Memicu event change
+                    
+                    setTimeout(() => {
+                        sKelas.value = siswa.kelas;
+                    }, 100);
+
+                    showSiswaFormModal();
+                }
+            };
+            
+            window.showSiswaFormModal = function() {
+                document.getElementById('siswaFormModal').style.display = 'flex';
+                const isEditMode = document.getElementById('s_nisn').disabled;
+                if (!isEditMode) {
+                    document.getElementById('siswaModalTitle').textContent = 'Tambah Data Siswa';
+                    document.getElementById('siswaForm').reset();
+                    document.getElementById('s_nisn').disabled = false;
+                    sKelas.innerHTML = '<option value="">Pilih Kelas</option>';
+                    // Memastikan dropdown tingkat terisi saat modal dibuka
+                    populateSiswaFormTingkatKelas();
+                }
+            };
+
+            window.closeSiswaFormModal = function() {
+                document.getElementById('siswaFormModal').style.display = 'none';
+            };
+
+            window.showDeleteAllModal = function() {
+                const modal = document.getElementById('deleteAllModal');
+                modal.style.display = 'flex';
+            };
+
+            window.confirmDeleteAll = function() {
+                dataSiswa = [];
+                dataRiwayatPoin = [];
+                saveData();
+                renderSiswa();
+                renderRiwayatPoin();
+                renderDashboard();
+                closeDeleteAllModal();
+                showInfoModal('Berhasil', 'Semua data siswa berhasil dihapus.');
+            };
+
+            window.closeDeleteAllModal = function() {
+                const modal = document.getElementById('deleteAllModal');
+                modal.style.display = 'none';
+            };
+
+            const tingkatKelasPoin = {
+                'VII': ['VII.A', 'VII.B', 'VII.C'],
+                'VIII': ['VIII.A', 'VIII.B', 'VIII.C'],
+                'IX': ['IX.A', 'IX.B', 'IX.C'],
+            };
+            
+            window.populatePoinTingkatKelas = () => {
+                const pTingkatSelect = document.getElementById('p_tingkat');
+                const pKelasSelect = document.getElementById('p_kelas_poin');
+                
+                pTingkatSelect.innerHTML = '<option value="">Pilih Tingkat</option>';
+                Object.keys(tingkatKelasPoin).forEach(tingkat => {
+                    const option = document.createElement('option');
+                    option.value = tingkat;
+                    option.textContent = tingkat;
+                    pTingkatSelect.appendChild(option);
+                });
+
+                pTingkatSelect.addEventListener('change', () => {
+                    const selectedTingkat = pTingkatSelect.value;
+                    pKelasSelect.innerHTML = '<option value="">Pilih Kelas</option>';
+                    if (selectedTingkat && tingkatKelasPoin[selectedTingkat]) {
+                        tingkatKelasPoin[selectedTingkat].forEach(kelas => {
+                            const option = document.createElement('option');
+                            option.value = kelas;
+                            option.textContent = kelas;
+                            pKelasSelect.appendChild(option);
+                        });
+                    }
+                });
+            };
+
+            // Fungsi baru untuk pop-up Tambah Siswa
+            const populateSiswaFormTingkatKelas = () => {
+                const sTingkatSelect = document.getElementById('s_tingkat');
+                const sKelasSelect = document.getElementById('s_kelas');
+                
+                sTingkatSelect.innerHTML = '<option value="">Pilih Tingkat</option>';
+                Object.keys(tingkatKelasPoin).forEach(tingkat => {
+                    const option = document.createElement('option');
+                    option.value = tingkat;
+                    option.textContent = tingkat;
+                    sTingkatSelect.appendChild(option);
+                });
+
+                sTingkatSelect.addEventListener('change', () => {
+                    const selectedTingkat = sTingkatSelect.value;
+                    sKelasSelect.innerHTML = '<option value="">Pilih Kelas</option>';
+                    if (selectedTingkat && tingkatKelasPoin[selectedTingkat]) {
+                        tingkatKelasPoin[selectedTingkat].forEach(kelas => {
+                            const option = document.createElement('option');
+                            option.value = `${selectedTingkat} ${kelas}`;
+                            option.textContent = `${selectedTingkat} ${kelas}`;
+                            sKelasSelect.appendChild(option);
+                        });
+                    }
+                });
+            };
+            
+            const dataTatib = [
+                { id: 1, jenis: "Terlambat masuk madrasah kurang atau sama dengan 10 menit", sanksi: "Teguran lisan dan penindakan secara langsung oleh guru piket dan membaca Al Quran", skor_poin: 1 },
+                { id: 2, jenis: "Terlambat lebih dari 10 menit", sanksi: "Teguran lisan, penindakan secara langsung, dan dicatat secara administrasi oleh guru piket dan membaca Al Quran", skor_poin: 2 },
+                { id: 3, jenis: "Terlambat yang kedua kalinya", sanksi: "Peringatan tertulis dari guru bimbingan konseling dan diberi tugas yang mendidik dan membaca Al Quran", skor_poin: 3 },
+                { id: 4, jenis: "Terlambat yang ketiga kalinya dan seterusnya", sanksi: "Pemanggilan orang tua oleh wali kelas", skor_poin: 4 },
+                { id: 5, jenis: "Terlambat masuk karena izin keluar", sanksi: "Teguran lisan oleh guru yang sedang mengajar", skor_poin: 1 },
+                { id: 6, jenis: "Terlambat masuk karena diberi tugas oleh guru atau madrasah", sanksi: "Teguran lisan oleh guru yang sedang mengajar", skor_poin: 0 },
+                { id: 7, jenis: "Izin/tidak izin keluar saat PBM berlangsung dan tidak kembali (membolos)", sanksi: "Teguran lisan dan diberi tugas yang mendidik oleh guru piket", skor_poin: 5 },
+                { id: 8, jenis: "Terlambat masuk setelah jam istirahat I dan II lebih dari 10 menit tanpa izin piket sebelumnya", sanksi: "Teguran lisan oleh guru yang sedang mengajar", skor_poin: 1 },
+                { id: 9, jenis: "Terlambat masuk setelah jam istirahat I dan II lebih dari 10 menit tanpa izin piket sebelumnya untuk yang kedua kalinya", sanksi: "Peringatan tertulis dan diberi tugas yang mendidik oleh guru piket dan/atau guru yang mengajar yaitu menulis surah Al Insyiqaq", skor_poin: 6 },
+                { id: 10, jenis: "Terlambat masuk setelah jam istirahat I dan II lebih dari 10 menit tanpa izin piket sebelumnya untuk yang ketiga kalinya dan seterusnya", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik oleh guru piket dan/atau guru yang mengajar yaitu menulis surah Al Insyiqaq atau An Naziat", skor_poin: 8 },
+                { id: 11, jenis: "Sakit tanpa disertai keterangan surat secara tertulis (lebih dari 3 hari harus ada surat keterangan dokter)", sanksi: "Teguran lisan oleh wali kelas dan guru yang sedang mengajar", skor_poin: 2 },
+                { id: 12, jenis: "Tanpa keterangan (Alpa) yang pertama kali", sanksi: "Teguran lisan oleh wali kelas dan guru yang sedang mengajar", skor_poin: 2 },
+                { id: 13, jenis: "Tanpa keterangan (Alpa) yang kedua kali", sanksi: "Teguran tertulis dan diberi tugas yang mendidik oleh wali kelas yaitu menulis surah An Naziat", skor_poin: 5 },
+                { id: 14, jenis: "Tanpa keterangan (Alpa) yang ketiga kali", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik oleh wali kelas yaitu menulis surah An Naziat", skor_poin: 8 },
+                { id: 15, jenis: "Izin lebih dari 3 hari (jika lebih 3 hari disertai surat permohonan dari orang tua yang telah disetujui oleh sebagian guru yang ditinggalkan)", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik oleh wali kelas yaitu menulis surah An Naziat", skor_poin: 4 },
+                { id: 16, jenis: "Siswa tidak masuk dengan membuat surat izin palsu", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik oleh wali kelas menulis surah An Naziat", skor_poin: 8 },
+                { id: 17, jenis: "Siswa kedapatan membuat surat keterangan tidak hadir untuk kawannya", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik oleh wali kelas yaitu menulis surah An Naziat", skor_poin: 8 },
+                { id: 18, jenis: "Siswa memberikan keterangan tidak benar tentang alasan ketidakhadiran temannya", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik oleh wali kelas yaitu menulis surah An Naziat", skor_poin: 8 },
+                { id: 19, jenis: "Siswa putri memakai perhiasan yang berlebihan dan berupa emas (seperti kalung, gelang, cincin)", sanksi: "Teguran lisan oleh wali kelas dan guru yang sedang mengajar", skor_poin: 2 },
+                { id: 20, jenis: "Siswa putri memakai perhiasan yang berlebihan dan berupa emas (seperti kalung, gelang, cincin) yang kedua kali", sanksi: "Penyitaan perhiasan dan pemanggilan orang tua oleh PTK yang menemukannya", skor_poin: 5 },
+                { id: 21, jenis: "Siswa putri berhias/ menggunakan make up (lipstick, lipgloss, liptint, lipcream, blush on, eye liner, eye shadow, dsb)", sanksi: "Teguran lisan oleh wali kelas dan guru yang sedang mengajar", skor_poin: 2 },
+                { id: 22, jenis: "Siswa putri berhias/ menggunakan dan make up (lipstick, lipgloss, liptint, lipcream, blush on, eye liner, eye shadow, dsb) yang kedua kali", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik yaitu menulis surah An Naziat oleh wali kelas", skor_poin: 5 },
+                { id: 23, jenis: "Siswa membawa peralatan make up (lipstick, lipgloss, liptint, lipcream, blush on, eye liner, eye shadow, dsb)", sanksi: "Penyitaan make up dan pemanggilan orang tua oleh wali kelas", skor_poin: 4 },
+                { id: 24, jenis: "Siswa puteri tidak menggunakan jilbab di dalam atau di luar lingkungan madrsah", sanksi: "Teguran lisan dan diberi tugas yang mendidik yaitu menulis Istighfar 100x oleh wali kelas", skor_poin: 3 },
+                { id: 25, jenis: "Siswa putra memakai gelang, kalung, anting-anting", sanksi: "Penyitaan barang dan pemanggilan orang tua oleh wali kelas", skor_poin: 5 },
+                { id: 26, jenis: "Siswa putra rambut menutup telinga/ kerah baju/ di bawah alis", sanksi: "Diarahkan untuk memotong langsung oleh guru yang berwenang/ oleh wali kelas", skor_poin: 2 },
+                { id: 27, jenis: "Siswa memelihara kuku Panjang", sanksi: "Diarahkan untuk memotong langsung oleh guru yang berwenang oleh wali kelas", skor_poin: 1 },
+                { id: 28, jenis: "Siswa mencat kuku dengan kotek", sanksi: "Langsung diminta untuk membersihkan oleh guru yang menemukannya", skor_poin: 1 },
+                { id: 29, jenis: "Siswa puteri memakai pakaian yang tidak sepantasnya (pendek, tipis, ketat, pinggang rok terlalu ke bawah, rok di belah, dll)", sanksi: "Teguran lisan dan dibimbing oleh oleh wali kelas dan guru yang sedang mengajar/ melihatnya.", skor_poin: 3 },
+                { id: 30, jenis: "Siswa mencat rambut warna selain hitam", sanksi: "Teguran tertulis dan pemanggilan orang tua oleh wali kelas", skor_poin: 6 },
+                { id: 31, jenis: "Tidak mengikuti shalat zuhur dan dhuha berjamaah tanpa uzur/ alasan", sanksi: "Diberi tugas yang mendidik yaitu menulis surah Yasin oleh wali kelas", skor_poin: 4 },
+                { id: 32, jenis: "Tidak melaksanakan kebersihan sesuai jadwal kebersihan kelas", sanksi: "Penindakan oleh wali kelas dan guru yang mengajar", skor_poin: 2 },
+                { id: 33, jenis: "Membuang sampah sembarangan", sanksi: "Langsung diminta membersihkan /mengambil Kembali dan meletakkan sebagaimana mestinya oleh guru yang menemukannya", skor_poin: 1 },
+                { id: 34, jenis: "Membiarkan sampah berserakan dan tidak menghiraukannya", sanksi: "Ditunjukkan yang melihat", skor_poin: 1 },
+                { id: 35, jenis: "Mengotori (mencoret - coret) benda milik sekolah, guru, karyawan, teman, atau lingkungan", sanksi: "Diminta membersihkan oleh wali kelas", skor_poin: 2 },
+                { id: 36, jenis: "Merusak/ menghilangkan barang milik sekolah/ guru/ teman", sanksi: "Mengganti rugi oleh wali kelas", skor_poin: 6 },
+                { id: 37, jenis: "Membawa benda yang tidak ada kaitannya dengan pelajaran tanpa seijin pihak madrsah", sanksi: "Disita dan pemanggilan orang tua oleh wali kelas", skor_poin: 5 },
+                { id: 38, jenis: "Membuat keributan di kelas atau pada saat jam belajar", sanksi: "Teguran lisan oleh wali kelas dan guru yang sedang mengajar", skor_poin: 3 },
+                { id: 39, jenis: "Sering keluar masuk pada saat jam belajar berlangsung", sanksi: "Teguran lisan dan pembinaan oleh guru BK", skor_poin: 3 },
+                { id: 40, jenis: "Berlaku tidak sopan/ menyinggung perasaan guru", sanksi: "Teguran lisan oleh wali kelas dan guru yang sedang mengajar", skor_poin: 4 },
+                { id: 41, jenis: "Keluar kelas pada saat belajar/ pergantian jam pelajaran tanpa seizin guru di kelas", sanksi: "Teguran lisan dan dan diberi tugas yang mendidik yaitu menulis surah Al Mulk oleh guru yang ditinggalkan", skor_poin: 4 },
+                { id: 42, jenis: "Memparkir sepeda di luar tempat parkir yang sudah ditentukan madrasah", sanksi: "Penindakan oleh guru piket", skor_poin: 1 },
+                { id: 43, jenis: "Tidak mengikuti salah satu kegiatan ekstrakurikuler sekolah (Pramuka, PMR, Olahraga, Kesenian yang telah ditentukan/ diumumkan madrasah)", sanksi: "Dibina oleh pembimbing/Pembina/pelatih dan wali kelas", skor_poin: 2 },
+                { id: 44, jenis: "Tidak tertib mengikuti kegiatan madrasah (Upacara hari senin, dan upacara lainnya)", sanksi: "Teguran lisan dan diberi tugas yang mendidik oleh wali kelas dan guru piket yaitu menulis surah Al Waqiah", skor_poin: 3 },
+                { id: 45, jenis: "Siswa memasuki ruang Kepala Madrasah/Guru/TU/ Laboratorium/ Perpustakaan tanpa izin", sanksi: "Teguran lisan oleh guru piket dan PTK yang melihatnya", skor_poin: 2 },
+                { id: 46, jenis: "Siswa tidur dikelas saat jam belajar", sanksi: "Teguran lisan dan diberi tugas yang mendidik yaitu menulis surah Ad Dhuha oleh guru yang mengajar", skor_poin: 2 },
+                { id: 47, jenis: "Siswa jajan di luar kantin madrasah saat jam pelajaran", sanksi: "Teguran lisan oleh wali kelas dan guru piket", skor_poin: 2 },
+                { id: 48, jenis: "Siswa pura-pura sakit di ruang UKS", sanksi: "Teguran lisan dan diberi tugas yang mendidik yaitu menulis surah Al A’la oleh wali kelas", skor_poin: 3 },
+                { id: 49, jenis: "Siswa menaiki sepeda/ sepeda motor di halaman madrasah", sanksi: "Teguran lisan oleh guru piket dan guru yang melihatnya", skor_poin: 2 },
+                { id: 50, jenis: "Siswa main sepak bola dan lain-lain pada waktu istirahat atau bukan jam istirahat kecuali jam pelajaran olahraga", sanksi: "Teguran lisan dan penyitaan bola atau barang mainan lainnya oleh guru piket dan wali kelas", skor_poin: 3 },
+                { id: 51, jenis: "Membawa rokok ke madrasah", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Yasin oleh wali kelas", skor_poin: 8 },
+                { id: 52, jenis: "Menghisap rokok di lingkungan madrasah", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Yasin oleh wali kelas", skor_poin: 10 },
+                { id: 53, jenis: "Merokok berpakaian seragam atau baju bebas di luar lingkungan madrasah", sanksi: "Dibimbing, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Yasin oleh wali kelas", skor_poin: 20 },
+                { id: 54, jenis: "Membawa komik/ novel/ majalah/ buku yang tidak berhubungan dengan pelajaran", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naziaat oleh wali kelas", skor_poin: 4 },
+                { id: 55, jenis: "Membawa HP di lingkungan madrasah atau menggunakan HP tanpa izin tertulis oleh guru", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naziaat oleh wali kelas", skor_poin: 6 },
+                { id: 56, jenis: "Menggunakan Headset di madrasah tanpa seizin guru yang mengajar", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naziaat oleh guru yang sedang mengajar", skor_poin: 5 },
+                { id: 57, jenis: "Mengupload atau memposting konten tidak sopan di media sosial", sanksi: "Dibimbing, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naziaat oleh wali kelas", skor_poin: 8 },
+                { id: 58, jenis: "Membawa kartu uno, domino, remi, rubrik, dan lain-lain ke madrasah", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naziaat oleh guru piket dan/atau wali kelas", skor_poin: 4 },
+                { id: 59, jenis: "Bermain kartu di madrasah saat jam belajar atau istirahat", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naziaat oleh wali kelas", skor_poin: 5 },
+                { id: 60, jenis: "Menggunakan kendaraan di lingkungan madrasah", sanksi: "Teguran lisan dan pemanggilan orang tua oleh wali kelas", skor_poin: 4 },
+                { id: 61, jenis: "Melakukan pemalakan", sanksi: "Pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naba oleh wali kelas", skor_poin: 10 },
+                { id: 62, jenis: "Membawa senjata tajam di madrasah", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naba oleh wali kelas", skor_poin: 12 },
+                { id: 63, jenis: "Menggunakan senjata tajam untuk mengancam/ membajak/ berkelahi", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah An Naba oleh wali kelas", skor_poin: 25 },
+                { id: 64, jenis: "Mengambil barang orang lain tanpa izin ( barang berharga)", sanksi: "Pemanggilan orang tua, mengembalikan barang yang diambil, dan diberi tugas yang mendidik yaitu menulis surah An Naba oleh wali kelas", skor_poin: 20 },
+                { id: 65, jenis: "Membawa obat/minuman terlarang ke madrasah dan lingkungannya", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Al Mulk oleh guru BK", skor_poin: 25 },
+                { id: 66, jenis: "Menggunakan obat/minuman terlarang di madrasah dan lingkungannya", sanksi: "Disita, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Al Mulk oleh guru BK dan/atau wali kelas", skor_poin: 25 },
+                { id: 67, jenis: "Berjudi di dalam kelas/madrasah", sanksi: "Penyitaan barang bukti, pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Yasin oleh yang menemukannya atau wali kelas", skor_poin: 25 },
+                { id: 68, jenis: "Berjudi di luar lingkungan madrasah", sanksi: "Pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Yasin oleh wali kelas", skor_poin: 12 },
+                { id: 69, jenis: "Siswa berbohong kepada guru atau teman ", sanksi: "Pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Yasin oleh guru BK dan/atau wali kelas", skor_poin: 5 },
+                { id: 70, jenis: "Perkelahian dengan sesama kawan (pertama) tidak menggunakan senjata tajam", sanksi: "Pemanggilan orang tua, dan diberi tugas yang mendidik yaitu menulis surah Yasin oleh wali kelas dan/atau guru BK", skor_poin: 25 },
+                { id: 71, jenis: "Perkelahian kedua", sanksi: "Pemanggilan orang tua, teguran tertulis, dan diberi tugas yang mendidik yaitu menulis surah Yasin", skor_poin: 15 },
+                { id: 72, jenis: "Perkelahian ketiga", sanksi: "Pemanggilan orang tua, diberi tugas mendidik, dan diberhentikan dari madrasah", skor_poin: 100 },
+                { id: 73, jenis: "Berkelahi dengan siswa madrasah lain (pertama)", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik yaitu menulis surah Al Waqiah", skor_poin: 25 },
+                { id: 74, jenis: "Berkelahi dengan siswa madrasah lain (kedua)", sanksi: "Pemanggilan orang tua, peringatan tertulis, dan diberi tugas yang mendidik yaitu menulis surah Al Waqiah", skor_poin: 50 },
+                { id: 75, jenis: "Berkelahi dengan siswa madrasah lain (ketiga)", sanksi: "Pemanggilan orang tua, diberi tugas mendidik, dan diberhentikan dari madrasah", skor_poin: 100 },
+                { id: 76, jenis: "Perkelahian menggunakan senjata tajam (pertama)", sanksi: "Penyitaan, pemanggilan orang tua, peringatan tertulis, dan tugas menulis surah Al Waqiah", skor_poin: 50 },
+                { id: 77, jenis: "Perkelahian dengan senjata tajam (kedua)", sanksi: "Penyitaan, pemanggilan orang tua, tugas mendidik, dan diberhentikan dari madrasah", skor_poin: 100 },
+                { id: 78, jenis: "Siswa/i berduaan bergandengan tangan dengan lawan jenis", sanksi: "Teguran tertulis dan diberi tugas yang mendidik yaitu menulis surah At Takwir", skor_poin: 8 },
+                { id: 79, jenis: "Siswa/i berpelukan/berciuman/berzina", sanksi: "Pemanggilan orang tua dan diberi tugas yang mendidik yaitu menulis surah At Takwir dan sholat taubat", skor_poin: 100 },
+                { id: 80, jenis: "Siswa/i menikah", sanksi: "Pemanggilan orang tua, diberi tugas mendidik, dan diberhentikan dari madrasah", skor_poin: 100 },
+                { id: 81, jenis: "Siswi hamil", sanksi: "Pemanggilan orang tua, dan diberhentikan dari madrasah", skor_poin: 100 },
+                { id: 82, jenis: "Memakai seragam tidak rapi", sanksi: "Teguran lisan dan langsung diminta merapikan", skor_poin: 1 },
+                { id: 83, jenis: "Salah memakai seragam sesuai jadwal", sanksi: "Teguran lisan dan tugas menulis surah Al Infitar", skor_poin: 2 },
+                { id: 84, jenis: "Seragam tidak dilengkapi atribut", sanksi: "Teguran lisan dan tugas menulis surah Al Infitar", skor_poin: 2 },
+                { id: 85, jenis: "Tidak memakai ikat pinggang dan peci", sanksi: "Teguran lisan dan tugas menulis surah Al Infitar", skor_poin: 2 },
+                { id: 86, jenis: "Tidak memakai sepatu hitam polos", sanksi: "Penyitaan sepatu dan tugas menulis surah Al Muthaffifin", skor_poin: 3 },
+                { id: 87, jenis: "Tidak memakai kaos kaki putih (Senin–Jumat)", sanksi: "Penyitaan kaos kaki dan tugas menulis surah Al Muthaffifin", skor_poin: 2 },
+                { id: 88, jenis: "Tidak memakai kaos kaki hitam (kamis)", sanksi: "Penyitaan kaos kaki dan tugas menulis surah Al Muthaffifin", skor_poin: 2 },
+                { id: 89, jenis: "Tidak memakai seragam madrasah pada hari yang ditentukan", sanksi: "Teguran lisan dan diberi tugas yang mendidik yaitu menulis surah Al Muthaffifin oleh guru piket", skor_poin: 3 },
+                { id: 90, jenis: "Tidak melaporkan kegiatan yang mengatasnamakan madrasah", sanksi: "Dipanggil orang tuanya dan diberi peringatan", skor_poin: 4 },
+            ];
+            
+            const populateJenisPelanggaran = () => {
+                const selectElement = document.getElementById('p_jenis_pelanggaran');
+                selectElement.innerHTML = '<option value="">Pilih Jenis Pelanggaran</option>';
+                dataTatib.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.textContent = `${item.jenis} (Poin: -${item.skor_poin})`;
+                    selectElement.appendChild(option);
+                });
+            };
+
+            document.getElementById('p_jenis_pelanggaran').addEventListener('change', (e) => {
+                const selectedId = e.target.value;
+                const selectedPelanggaran = dataTatib.find(item => item.id == selectedId);
+                const jumlahPoinInput = document.getElementById('p_jumlah_poin');
+                const keteranganInput = document.getElementById('p_keterangan_pelanggaran');
+
+                if (selectedPelanggaran) {
+                    jumlahPoinInput.value = selectedPelanggaran.skor_poin;
+                    keteranganInput.value = selectedPelanggaran.jenis;
+                } else {
+                    jumlahPoinInput.value = '';
+                    keteranganInput.value = '';
+                }
+            });
+
+            // Logic for the new name search dropdown
+            const namaInput = document.getElementById('p_nama');
+            const namaList = document.getElementById('nama-list');
+            const nisnInput = document.getElementById('p_nisn');
+            const pTingkatSelect = document.getElementById('p_tingkat');
+            const pKelasSelect = document.getElementById('p_kelas_poin');
+
+            namaInput.addEventListener('input', () => {
+                const query = namaInput.value.toLowerCase();
+                namaList.innerHTML = '';
+
+                if (query.length > 0) {
+                    const filteredSiswa = dataSiswa.filter(siswa => 
+                        siswa.nama.toLowerCase().includes(query)
+                    );
+
+                    if (filteredSiswa.length > 0) {
+                        namaList.style.display = 'block';
+                        filteredSiswa.forEach(siswa => {
+                            const div = document.createElement('div');
+                            div.textContent = `${siswa.nama} (${siswa.nisn})`;
+                            div.addEventListener('click', () => {
+                                namaInput.value = siswa.nama;
+                                nisnInput.value = siswa.nisn;
+                                const [tingkatSiswa, ...kelasParts] = siswa.kelas.split(' ');
+                                pTingkatSelect.value = tingkatSiswa;
+                                
+                                // Dispatch a 'change' event to trigger the class dropdown to populate
+                                const changeEvent = new Event('change');
+                                pTingkatSelect.dispatchEvent(changeEvent);
+
+                                // Set the class after a small delay to allow the dropdown to populate
+                                setTimeout(() => {
+                                     pKelasSelect.value = siswa.kelas;
+                                }, 50);
+
+                                namaList.style.display = 'none';
+                            });
+                            namaList.appendChild(div);
+                        });
+                    } else {
+                        namaList.style.display = 'none';
+                    }
+                } else {
+                    namaList.style.display = 'none';
+                }
+            });
+
+            // Hide dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!namaInput.contains(e.target) && !namaList.contains(e.target)) {
+                    namaList.style.display = 'none';
+                }
+            });
+            
+            window.updatePoin = function(e){
+                e.preventDefault();
+                const nisn = document.getElementById("p_nisn").value.trim();
+                const tingkat = document.getElementById("p_tingkat").value;
+                const kelas = document.getElementById("p_kelas_poin").value;
+                const jumlah = parseInt(document.getElementById("p_jumlah_poin").value);
+                const ket = document.getElementById("p_keterangan_pelanggaran").value;
+                const waktu = new Date().toLocaleString();
+
+                const siswa = dataSiswa.find(s => s.nisn === nisn);
+                
+                if(!siswa){ 
+                    showInfoModal('Peringatan', `Siswa dengan NISN ${nisn} tidak ditemukan!`); 
+                    return; 
+                }
+                
+                if (siswa.poin - jumlah < 0) {
+                    showInfoModal('Peringatan', `Poin tidak bisa kurang dari 0. Poin saat ini: ${siswa.poin}.`);
+                    return;
+                }
+                
+                siswa.poin -= jumlah;
+
+                dataRiwayatPoin.push({ nisn, nama: siswa.nama, kelas: siswa.kelas, jenis: 'Kurangi', jumlah, ket, waktu });
+                saveData();
+
+                renderSiswa();
+                renderRiwayatPoin();
+                renderDashboard();
+                
+                document.getElementById('poinForm').reset();
+                showInfoModal('Berhasil', 'Poin siswa berhasil diperbarui!');
+            };
+            
+            window.hapusRiwayatPoin = function(index) {
+                if (confirm('Apakah Anda yakin ingin menghapus riwayat poin ini?')) {
+                    const removedPoin = dataRiwayatPoin.splice(index, 1)[0];
+                    
+                    const siswa = dataSiswa.find(s => s.nisn === removedPoin.nisn);
+                    if (siswa) {
+                        siswa.poin += removedPoin.jumlah;
+                    }
+
+                    saveData();
+                    renderRiwayatPoin();
+                    renderSiswa();
+                    renderDashboard();
+                    
+                    showInfoModal('Berhasil', 'Riwayat poin berhasil dihapus.');
+                }
+            };
+            
+            window.showDeleteAllRiwayatModal = function() {
+                const modal = document.getElementById('deleteAllRiwayatModal');
+                modal.style.display = 'flex';
+            };
+
+            window.closeDeleteAllRiwayatModal = function() {
+                const modal = document.getElementById('deleteAllRiwayatModal');
+                modal.style.display = 'none';
+            };
+
+            window.confirmDeleteAllRiwayat = function() {
+                if (dataRiwayatPoin.length > 0) {
+                    dataRiwayatPoin = [];
+                    saveData();
+                    renderRiwayatPoin();
+                    showInfoModal('Berhasil', 'Semua riwayat poin berhasil dihapus.');
+                }
+                closeDeleteAllRiwayatModal();
+            };
+
+            document.getElementById('confirmDeleteAllRiwayatButton').addEventListener('click', confirmDeleteAllRiwayat);
+            document.getElementById('cancelDeleteAllRiwayatButton').addEventListener('click', closeDeleteAllRiwayatModal);
+
+
+            function renderRiwayatPoin() {
+                tblPoinRiwayat.innerHTML = '';
+                dataRiwayatPoin.slice().reverse().forEach((p, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${p.nisn}</td>
+                        <td>${p.nama}</td>
+                        <td>${p.kelas}</td>
+                        <td>${p.jenis === "plus" ? "Tambah" : "Kurang"}</td>
+                        <td>${p.jumlah}</td>
+                        <td>${p.ket}</td>
+                        <td>${p.waktu}</td>
+                        <td>
+                            <button class="btn-hapus-riwayat-text" onclick="hapusRiwayatPoin(${dataRiwayatPoin.length - 1 - index})">
+                                Hapus
+                            </button>
+                        </td>
+                    `;
+                    tblPoinRiwayat.appendChild(tr);
+                });
+            }
+            
+            window.showSiswaProfileModal = function(nisn) {
+                const siswa = dataSiswa.find(s => s.nisn === nisn);
+                if (siswa) {
+                    document.getElementById('siswaProfileNama').textContent = siswa.nama;
+                    document.getElementById('siswaProfileNisn').textContent = siswa.nisn;
+                    document.getElementById('siswaProfileKelas').textContent = siswa.kelas;
+                    document.getElementById('siswaProfilePoin').textContent = siswa.poin;
+                    document.getElementById('siswaProfileKontak').textContent = siswa.kontak || '-';
+                    
+                    const firstLetter = siswa.nama.charAt(0).toUpperCase();
+                    document.getElementById('siswaProfilePic').textContent = firstLetter;
+
+                    document.getElementById('siswaProfileModal').style.display = 'flex';
+                }
+            };
+
+            window.closeSiswaProfileModal = function() {
+                document.getElementById('siswaProfileModal').style.display = 'none';
+            };
+
+
+            document.getElementById('confirmDeleteAllButton').addEventListener('click', confirmDeleteAll);
+            document.getElementById('cancelDeleteAllButton').addEventListener('click', closeDeleteAllModal);
+
+            renderSiswa();
+            renderRiwayatPoin();
+            renderDashboard();
+            populatePoinTingkatKelas();
+            populateJenisPelanggaran();
+        });
+    </script>
+</body>
+</html>
